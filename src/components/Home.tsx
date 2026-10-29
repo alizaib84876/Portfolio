@@ -274,7 +274,7 @@ export function Home() {
                     <span style={{ color: "var(--cyan)" }}>●</span> model.training
                   </span>
                   <span className="net-label tr" id="loss-readout">
-                    loss · 0.0042
+                    mmlu 90.00%
                   </span>
                   <canvas id="hero-canvas" aria-hidden="true"></canvas>
                   <span className="net-label bl">
@@ -283,7 +283,7 @@ export function Home() {
                     <span className="arch-num">3</span>
                   </span>
                   <span className="net-label br" id="epoch-readout">
-                    epoch 142/∞
+                    vs 89.25%
                   </span>
                 </div>
                 <div className="console-log" id="terminal-body"></div>

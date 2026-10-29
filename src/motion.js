@@ -274,23 +274,28 @@ document.querySelectorAll('[data-scramble]').forEach((el) => scrambleIO.observe(
   if (!body) return;
   body.replaceChildren();
   const LOG_LINES = [
-    { lvl: 'inf', msg: 'doctr segment · page · 14 regions' },
-    { lvl: 'ok', msg: 'trocr recognize · wer <span class="v">0.270</span>' },
-    { lvl: 'ok', msg: 'llm post-correct · context applied' },
-    { lvl: 'req', msg: 'POST /ocr · fastapi · 200' },
-    { lvl: 'inf', msg: 'mlflow run · <span class="v">fraud-xgb</span>' },
-    { lvl: 'ok', msg: 'drift check · psi 0.04 · hold' },
-    { lvl: 'inf', msg: 'github actions · retrain queued' },
-    { lvl: 'ok', msg: 'cav aggregate · mmlu <span class="v">0.900</span>' },
-    { lvl: 'req', msg: 'GET /forecast · flask · 10 cities' },
-    { lvl: 'ok', msg: 'mobilenetv2 · 10 style classes' },
-    { lvl: 'inf', msg: 'flockops sync · offline queue flushed' },
-    { lvl: 'ok', msg: 'sqlalchemy commit · daily_log' },
-    { lvl: 'warn', msg: 'adwin · false positive down-weighted' },
-    { lvl: 'ok', msg: 'hybridjoin · stream batch written' },
+    { lvl: 'inf', msg: 'forward · relu(Wx + b)' },
+    { lvl: 'ok', msg: 'softmax · p(y ∣ x)' },
+    { lvl: 'inf', msg: 'loss · −∑ y log ŷ' },
+    { lvl: 'inf', msg: 'backward · ∇L(θ)' },
+    { lvl: 'ok', msg: 'step · θ − η ∇L(θ)' },
+    { lvl: 'ok', msg: 'attention · QKᵀ / √dₖ' },
+    { lvl: 'ok', msg: 'cav · mmlu <span class="v">90.00%</span>' },
+    { lvl: 'ok', msg: 'cav · majority vote <span class="v">89.25%</span>' },
+    { lvl: 'ok', msg: 'cav · overall <span class="v">89.08%</span>' },
+    { lvl: 'ok', msg: 'ablation · full cav <span class="v">91.5%</span>' },
+    { lvl: 'ok', msg: 'ablation · calib <span class="v">84.0%</span>' },
+    { lvl: 'ok', msg: 'ablation · consist <span class="v">83.5%</span>' },
+    { lvl: 'inf', msg: 'accuracy · ece · gap' },
+    { lvl: 'ok', msg: 'trocr · wer <span class="v">0.270</span>' },
+    { lvl: 'ok', msg: 'trocr · cer <span class="v">0.175</span>' },
+    { lvl: 'inf', msg: 'ocr · doctr → trocr → llm' },
+    { lvl: 'ok', msg: 'mobilenetv2 · 10 classes' },
+    { lvl: 'ok', msg: 'xgboost · 284k transactions' },
+    { lvl: 'inf', msg: 'drift · ks · psi · adwin' },
   ];
   const labelMap = { ok: 'OK', warn: 'WRN', req: 'REQ', inf: 'INF' };
-  let i = Math.floor(Math.random() * LOG_LINES.length);
+  let i = 0;
   const rows = [];
   // Dynamic row count based on container height
   function calcMaxRows() {
@@ -403,13 +408,17 @@ document.querySelectorAll('[data-scramble]').forEach((el) => scrambleIO.observe(
   const lossEl = document.getElementById('loss-readout');
   const epochEl = document.getElementById('epoch-readout');
   if (!lossEl || !epochEl) return;
-  let loss = 0.0042;
-  let epoch = 142;
+  const readouts = [
+    ["mmlu 90.00%", "vs 89.25%"],
+    ["avg 89.08%", "vs 88.92%"],
+    ["cav 91.5%", "vs 84.0%"],
+    ["wer 0.270", "cer 0.175"],
+  ];
+  let n = 0;
   setInterval(() => {
-    loss = Math.max(0.0001, loss + (Math.random() - 0.55) * 0.0008);
-    epoch += 1;
-    lossEl.textContent = `loss · ${loss.toFixed(4)}`;
-    epochEl.textContent = `epoch ${epoch}/∞`;
+    n = (n + 1) % readouts.length;
+    lossEl.textContent = readouts[n][0];
+    epochEl.textContent = readouts[n][1];
   }, 1800);
 })();
 
