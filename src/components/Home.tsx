@@ -282,9 +282,6 @@ export function Home() {
                     <span className="arch-num">6</span> - <span className="arch-num">5</span> -{" "}
                     <span className="arch-num">3</span>
                   </span>
-                  <span className="net-label br" id="epoch-readout">
-                    vs 89.25%
-                  </span>
                 </div>
                 <div className="console-log" id="terminal-body"></div>
                 <div className="console-foot">

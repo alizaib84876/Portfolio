@@ -406,19 +406,12 @@ document.querySelectorAll('[data-scramble]').forEach((el) => scrambleIO.observe(
 })();
 (() => {
   const lossEl = document.getElementById('loss-readout');
-  const epochEl = document.getElementById('epoch-readout');
-  if (!lossEl || !epochEl) return;
-  const readouts = [
-    ["mmlu 90.00%", "vs 89.25%"],
-    ["avg 89.08%", "vs 88.92%"],
-    ["cav 91.5%", "vs 84.0%"],
-    ["wer 0.270", "cer 0.175"],
-  ];
+  if (!lossEl) return;
+  const readouts = ["mmlu 90.00%", "avg 89.08%", "cav 91.5%", "wer 0.270"];
   let n = 0;
   setInterval(() => {
     n = (n + 1) % readouts.length;
-    lossEl.textContent = readouts[n][0];
-    epochEl.textContent = readouts[n][1];
+    lossEl.textContent = readouts[n];
   }, 1800);
 })();
 
