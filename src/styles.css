@@ -714,6 +714,8 @@ section { position: relative; z-index: 1; }
 .hero-right {
   position: relative;
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   display: flex; flex-direction: column;
   gap: 16px;
   justify-content: center;
@@ -728,6 +730,8 @@ section { position: relative; z-index: 1; }
   backdrop-filter: blur(16px) saturate(140%);
   -webkit-backdrop-filter: blur(16px) saturate(140%);
   overflow: hidden;
+  max-width: 100%;
+  min-width: 0;
   box-shadow:
     0 40px 100px -40px rgba(87, 189, 218, 0.4),
     0 0 0 1px rgba(255,255,255,0.02),
@@ -834,7 +838,13 @@ section { position: relative; z-index: 1; }
   overflow: hidden;
   flex-shrink: 0;
 }
-.console-net canvas { width: 100%; height: 100%; display: block; }
+.console-net canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
 .net-label {
   position: absolute;
   font-family: "JetBrains Mono", monospace;
@@ -842,6 +852,7 @@ section { position: relative; z-index: 1; }
   letter-spacing: 0.06em;
   color: var(--muted);
   z-index: 2;
+  white-space: nowrap;
   pointer-events: none;
 }
 .net-label.tl { top: 12px; left: 16px; display: inline-flex; align-items: center; gap: 8px; }
