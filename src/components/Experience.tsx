@@ -4,7 +4,7 @@ export function Experience() {
   return (
     <section className="section" id="experience">
       <div className="section-head">
-        <p className="section-index">01</p>
+        <p className="section-index">02</p>
         <h2>Experience</h2>
       </div>
       <ol className="timeline">

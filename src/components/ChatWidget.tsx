@@ -1,13 +1,15 @@
+import { AssistantCharacter } from "./AssistantCharacter";
+import { Icon } from "./Icon";
 import { useEffect, useId, useRef, useState } from "react";
 import { profile } from "../data";
 
-type Turn = { role: "user" | "assistant"; content: string };
+import { readSession, saveSession, sessionReply, type Turn } from "../chat/session";
 
 const STARTERS = [
-  "What role are you looking for?",
+  "What roles is Ali looking for?",
   "How does DyslexAI recognize handwriting?",
-  "What did you build at Al-Hafiz Protein Farms?",
-  "Which project shows your MLOps work?",
+  "What did Ali build at Al-Hafiz Protein Farms?",
+  "Which project shows Ali’s MLOps work?",
 ];
 
 function MessageText({ text }: { text: string }) {
@@ -25,12 +27,15 @@ function MessageText({ text }: { text: string }) {
 
 export function ChatWidget() {
   const titleId = useId();
+  const trigger = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const threadRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState(false);
-  const [turns, setTurns] = useState<Turn[]>([]);
+  const [turns, setTurns] = useState<Turn[]>(readSession);
+
+  useEffect(() => saveSession(turns), [turns]);
 
   useEffect(() => {
     if (!open) return;
@@ -39,7 +44,10 @@ export function ChatWidget() {
       if (event.key === "Escape") setOpen(false);
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      trigger.current?.focus({preventScroll:true});
+    };
   }, [open]);
 
   useEffect(() => {
@@ -51,8 +59,13 @@ export function ChatWidget() {
     const question = text.trim();
     if (!question || pending) return;
     const history = [...turns, { role: "user" as const, content: question }];
-    setTurns(history);
     setDraft("");
+    const local = sessionReply(question, turns);
+    if (local) {
+      setTurns([...history, { role: "assistant", content: local }]);
+      return;
+    }
+    setTurns(history);
     setPending(true);
     try {
       const response = await fetch("/.netlify/functions/chat", {
@@ -63,7 +76,7 @@ export function ChatWidget() {
         }),
       });
       const payload = (await response.json()) as { reply?: string; error?: string };
-      const answer = payload.reply || payload.error || `Email ${profile.email} and I will answer directly.`;
+      const answer = payload.reply || payload.error || `Contact Ali at ${profile.email}.`;
       setTurns([...history, { role: "assistant", content: answer }]);
     } catch {
       setTurns([
@@ -80,18 +93,19 @@ export function ChatWidget() {
       {open ? (
         <section className="chat-panel" role="dialog" aria-modal="false" aria-labelledby={titleId}>
           <header className="chat-head">
+            <AssistantCharacter thinking={pending} listening={Boolean(draft.trim())}/>
             <div>
-              <div className="chat-kicker">Portfolio</div>
-              <h2 id={titleId}>Ask about my work</h2>
+              <h2 id={titleId}>Ali’s AI assistant</h2>
+              <div className="chat-kicker">Portfolio Q&amp;A</div>
             </div>
             <button type="button" className="chat-close" onClick={() => setOpen(false)} aria-label="Close chat">
               ×
             </button>
           </header>
-          <div className="chat-thread" ref={threadRef}>
+          <div className="chat-thread" role="log" aria-label="Chat messages" ref={threadRef}>
             {turns.length === 0 ? (
               <div className="chat-empty">
-                <p>Hi, I'm Ali's AI assistant. Ask me about his projects, experience, skills or availability.</p>
+                <p>Hi, I’m Ali’s AI assistant. What would you like to know about his work?</p>
                 <div className="chat-starters">
                   {STARTERS.map((prompt) => (
                     <button key={prompt} type="button" onClick={() => ask(prompt)}>
@@ -109,6 +123,10 @@ export function ChatWidget() {
             )}
             {pending ? <p className="chat-msg assistant pending">Thinking...</p> : null}
           </div>
+          {turns.length > 0 && <button type="button" className="chat-clear" disabled={pending}
+            onClick={() => { setTurns([]); setDraft(""); inputRef.current?.focus(); }}>
+            Clear chat
+          </button>}
           <form
             className="chat-form"
             onSubmit={(event) => {
@@ -125,7 +143,7 @@ export function ChatWidget() {
               rows={2}
               maxLength={600}
               value={draft}
-              placeholder="Ask about a project or role"
+              placeholder="Ask about Ali…"
               onChange={(event) => setDraft(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === "Enter" && !event.shiftKey) {
@@ -142,11 +160,14 @@ export function ChatWidget() {
       ) : null}
       <button
         type="button"
+        ref={trigger}
         className="chat-launcher"
+        title={open ? "Close chat" : "Ask Ali’s AI assistant"}
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
       >
-        {open ? "Close chat" : "Ask about my work"}
+        {open ? <Icon name="close"/> : <AssistantCharacter/>}
+        <span className="sr-only">{open ? "Close chat" : "Ask Ali’s AI assistant"}</span>
       </button>
     </div>
   );

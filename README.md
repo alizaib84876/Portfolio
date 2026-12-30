@@ -30,9 +30,9 @@ Python, LLMs, evaluation
 
 ### [FlockOps](https://github.com/alizaib84876/FlockOps)
 
-Operations platform for a multi-farm broiler business: sheds, flocks, daily logs, expenses, and sales. Mobile-first offline PWA so shed staff can log without signal, with role-based access and an audit trail on every correction.
+Commercial poultry management software for six farms. Offline shed reports update flock counts and inventory on sync. Owners can monitor feed forecasts, vaccination schedules, expenses and sales from chick placement through harvest.
 
-[Live app](https://flock-ops-theta.vercel.app) · Next.js, Supabase, PostgreSQL
+[Live app](https://flock-ops-theta.vercel.app) · Next.js, TypeScript, Supabase, PostgreSQL, Dexie.js
 
 ### [Real-Time Retail Data Warehouse](https://github.com/alizaib84876/Real-Time-Retail-Data-Warehouse)
 

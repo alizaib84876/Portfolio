@@ -1,5 +1,6 @@
 export const profile = {
   name: "Muhammad Ali Zaib",
+  location: "Sargodha, Punjab",
   email: "muhammad.alizaib32@gmail.com",
   phone: "+92 371 3883537",
   phoneHref: "tel:+923713883537",
@@ -12,14 +13,10 @@ export const profile = {
 
 export type CaseStudy = {
   slug: string;
-  kicker: string;
-  lede: string;
-  stack: string[];
+  question: string;
   pipeline: string[];
-  pipelineNote: string;
-  metrics: { value: string; label: string }[];
-  sections: { title: string; paragraphs: string[] }[];
-  note: string;
+  metrics: [string, string][];
+  sections: [string, string][];
 };
 
 export type Project = {
@@ -32,7 +29,9 @@ export type Project = {
   stat?: { value: string; label: string };
   image?: string;
   demo?: string;
-  caseStudy?: CaseStudy;
+  manuscript?: string;
+  video?: string;
+  caseStudy: CaseStudy;
 };
 
 /**
@@ -54,11 +53,10 @@ export const experience: Role[] = [
     dates: "Jul 2026 — Present",
     meta: "Part-time · Hybrid · Sargodha",
     points: [
-      "Analyzed shed workflows and record-keeping, and found missed daily logs, no audit trail, and weak batch economics in paper and notepad tracking.",
-      "Building FlockOps, the operations platform for a multi-farm broiler business: farms, sheds, batches, daily logs, expenses, and weigh-bridge sales across the 35–45 day cycle.",
-      "Designed the data model so each shed has one active flock, daily numbers are unique per flock and date, and every correction stores who changed what, when, and why.",
-      "Built a mobile-first offline PWA in Next.js, Supabase, and Vercel so shed staff can log mortality, sick birds, feed, and water without signal, then sync when the network returns.",
-      "Set role-based access for owner, supervisor, and worker, with team invites and owner-level profit and loss kept off field-staff screens.",
+      "Built and deployed FlockOps, a commercial poultry management platform for six farms with a combined capacity of approximately 180,000 birds.",
+      "Connected shed reports to flock counts and inventory. Workers can log offline and track pending submissions when connectivity returns.",
+      "Automated purchase entries in farm ledgers and built dashboards for missing reports, feed forecasts, vaccination reminders and batch profitability.",
+      "Implemented PostgreSQL access policies for owners, supervisors and workers, with correction histories for operational and financial records.",
     ],
   },
   {
@@ -68,7 +66,7 @@ export const experience: Role[] = [
     meta: "Internship · Remote · Islamabad",
     points: [
       "Built classification and prediction models in Python with Pandas, Scikit-learn, Matplotlib, and Seaborn.",
-      "Trained a customer-churn model with random forest, including preprocessing, feature importance, and evaluation.",
+      "Trained a random forest on 10,000 customer records and evaluated precision, recall and F1 for the churn class.",
       "Compared logistic regression and a decision tree for loan-approval prediction, after cleaning, transforming, and visualizing the data.",
       "Ran exploratory analysis across several datasets to find patterns and the features that mattered.",
     ],
@@ -80,11 +78,12 @@ export const projects: Project[] = [
     title: "DyslexAI",
     href: "https://github.com/alizaib84876/DyslexAI",
     demo: "https://dyslexai-app.netlify.app/",
+    video: "https://drive.google.com/file/d/1V3ufYPINTaTP4fLD4qLrNGBkj5osZMEG/view?usp=sharing",
     context: "Degree project",
     summary:
-      "An AI literacy platform for dyslexic learners, from handwriting recognition to adaptive practice.",
+      "A three-person final year project that turns handwritten answers into personalised exercises for children with dyslexia.",
     points: [
-      "Built a three-stage handwriting OCR pipeline with DocTR, TrOCR, and LLM post-correction.",
+      "Compared preprocessing and segmentation methods to preserve reading order, then integrated docTR, TrOCR and a language model to transcribe and correct each response.",
       "Designed adaptive exercises from real-time performance signals, with dynamic skill progression and LLM feedback.",
       "Shipped the platform in FastAPI, React, TypeScript, PostgreSQL, and Supabase, with teacher dashboards and gamified daily practice.",
       "Presented at the FAST–NUCES job fair.",
@@ -94,79 +93,60 @@ export const projects: Project[] = [
     image: "/projects/dyslexai.jpeg",
     caseStudy: {
       slug: "dyslexai",
-      kicker: "Final year project · BSc Data Science, FAST–NUCES",
-      lede:
-        "A learning-support platform that reads handwritten work and uses a learner’s mistakes to choose the next practice. It is an academic project, not a diagnostic tool.",
-      stack: [
-        "React",
-        "FastAPI",
-        "Python",
-        "DocTR",
-        "TrOCR",
-        "LLM",
-        "SQLAlchemy",
-        "Supabase",
-      ],
-      pipeline: ["Handwritten page", "DocTR", "TrOCR", "LLM", "Digital text"],
-      pipelineNote:
-        "TrOCR is built for a line of handwriting, not a full page. DocTR splits the page into text regions first. An LLM then corrects the recognized text using the surrounding context.",
-      metrics: [
-        { value: "0.270", label: "Word error rate" },
-        { value: "0.175", label: "Character error rate" },
-      ],
+      question: "How can a handwritten answer guide a child’s next exercise?",
+      pipeline: ["Student exercise", "Handwriting, typing or tracing", "Evaluation", "Mistake analysis", "Personalized practice"],
+      metrics: [["0.270", "Best word error rate"], ["0.175", "Best character error rate"]],
       sections: [
-        {
-          title: "Handwriting recognition",
-          paragraphs: [
-            "The recognition path is three stages: segment the page, read each region, then correct the text.",
-            "DocTR finds the handwritten regions. TrOCR reads them. The LLM does contextual post-correction, so a mistake that is obvious from the sentence can be fixed after recognition.",
-            "I evaluated the recognizer with word error rate and character error rate. The best recorded results were a WER of 0.270 and a CER of 0.175.",
-          ],
-        },
-        {
-          title: "Adaptive practice",
-          paragraphs: [
-            "The same exercises for every learner miss the point. DyslexAI looks at attempts and mistakes, finds the weak areas, and uses that to set the next practice.",
-            "The loop is attempt, analyze the mistakes, name the weak area, then give targeted practice. Performance changes what comes next, instead of a fixed lesson order.",
-          ],
-        },
-        {
-          title: "The application",
-          paragraphs: [
-            "Both pieces sit in one product. The interface is React. The API is FastAPI. Learner data lives in Supabase, with SQLAlchemy on the backend. The models are DocTR, TrOCR, and an LLM.",
-            "The work was not only training a recognizer. The pipeline had to connect to accounts, stored attempts, and the screens a learner and a teacher actually use, including dashboards and daily practice.",
-          ],
-        },
-        {
-          title: "What I learned",
-          paragraphs: [
-            "A single handwriting model was the wrong unit of work. Splitting the job into segmentation, recognition, and correction made the limits of each model explicit and easier to improve.",
-            "The adaptive system also had to use interaction data, not only a model score. That is what turns an experiment into an application that can change the next exercise.",
-          ],
-        },
+        ["Reading a full page", "TrOCR reads a line at a time. Feeding it a whole page risks losing the order of the answer. The team compared preprocessing and segmentation methods, then used docTR to locate text regions and passed them to TrOCR in reading order. A language model used the surrounding sentence to correct transcription errors."],
+        ["Choosing the next exercise", "Typed and traced answers skip handwriting recognition. The platform evaluates each attempt and uses recurring mistakes to identify skills that need practice. As performance changes, so do the exercises and feedback."],
+        ["Following progress", "The React interface connects to a FastAPI backend that stores attempts in Supabase through SQLAlchemy. Students see daily practice and teachers can review progress. The team presented the platform at the FAST–NUCES job fair."],
+        ["What the scores measure", "The error rates above measure transcription on the evaluation set. Measuring learning gains would require following students over time with their teachers. DyslexAI supports practice and does not diagnose dyslexia."],
       ],
-      note: "Next I would test the adaptive loop with learners and educators, improve recognition of highly irregular handwriting, and add more languages. Presented at the FAST–NUCES job fair.",
     },
   },
   {
     title: "FlockOps",
+    caseStudy: {
+      slug: "flockops",
+      question: "How can a farm record each event once and keep flock counts, stock and finances in sync?",
+      pipeline: ["Set up farms, sheds and team access", "Place chicks and record initial costs", "Receive feed, medicines and vaccines", "Log daily activity, even offline", "Sync and reconcile records", "Review alerts and feed forecasts", "Record harvest and sales", "Close and compare batches"],
+      metrics: [["6", "Farms using FlockOps"], ["≈180,000", "Combined bird capacity"]],
+      sections: [
+        ["One history for each flock", "Paper logs and separate spreadsheets made it hard to spot missing reports or trace costs back to a batch. In FlockOps, each organization has farms, each farm has sheds, and each shed retains its previous batches. A new flock starts with a placement date, breed, chick count and purchase cost."],
+        ["Reporting without a signal", "Workers record deaths, culls, feed, water and sample weights for their assigned sheds. Dexie.js queues entries in IndexedDB until the device reconnects. Sync indicators distinguish pending and failed submissions. Supervisors can filter the dashboard by date and farm to see which reports are still missing."],
+        ["What changes after a report", "PostgreSQL functions and triggers validate quantities against available birds and stock. Closing birds equal the opening count minus deaths, culls and birds sold. A feed entry also deducts the amount from inventory in the same transaction. Correction histories preserve the old and new values, reason and timestamp."],
+        ["Planning the next delivery", "Feed can arrive in bags or kilograms and move between farms. FlockOps estimates days of feed remaining from stock on hand, recent usage, flock size and changes in consumption as birds grow. It also tracks medicine and vaccine usage, flags approaching expiry dates and reminds staff about upcoming or overdue vaccinations."],
+        ["Following costs through harvest", "Chick placement and feed and medicine purchases flow into financial reports automatically. Owners can attach receipts, separate shared farm costs from flock expenses and calculate sales from weighbridge records. Closing a batch keeps its revenue, expenses and production history available for comparison."],
+        ["Keeping farm data separate", "Supabase Auth identifies each user. PostgreSQL row-level security isolates organizations and limits workers to assigned sheds and supervisors to assigned farms. Owners manage team access and review finances. Supabase Storage holds expense receipts."],
+      ],
+    },
     href: "https://github.com/alizaib84876/FlockOps",
     demo: "https://flock-ops-theta.vercel.app",
-    context: "Al-Hafiz Protein Farms",
-    summary:
-      "Operations platform for a multi-farm broiler business: sheds, flocks, daily logs, expenses, and sales.",
+    context: "Full-Stack Developer · Al-Hafiz Protein Farms",
+    summary: "FlockOps connects daily shed reports, inventory and finances across six commercial poultry farms. Workers can log offline, and owners can track each flock from chick placement to harvest.",
     points: [
-      "Replaced paper and notepad tracking, where daily logs were missed and a batch had no audit trail.",
-      "Designed the data model so each shed has one active flock, daily numbers are unique per flock and date, and every correction records who changed what, when, and why.",
-      "Built a mobile-first offline PWA in Next.js, Supabase, and Vercel. Shed staff log mortality, sick birds, feed, and water without signal, and entries sync when the network returns.",
-      "Added owner, supervisor, and worker access, with team invites and owner-level profit and loss hidden from field staff.",
+      "Built a multi-tenant SaaS application with Next.js, React, TypeScript and Tailwind CSS. Supabase Auth and PostgreSQL row-level security enforce access for owners, supervisors and workers.",
+      "Queued offline reports in IndexedDB with Dexie.js. SQL and PL/pgSQL functions validate bird counts and reconcile stock when reports sync.",
+      "Estimated remaining feed days from inventory, flock size, consumption and growth trends. Added low-stock alerts, expiry warnings and vaccination reminders.",
+      "Linked chick, feed and medicine purchases to farm ledgers, stored receipts in Supabase Storage and calculated revenue from weighbridge sales.",
+      "Used Docker for local Supabase development, versioned database migrations in Git and automated production deployments on Vercel.",
     ],
-    tags: ["Next.js", "Supabase", "PostgreSQL", "PWA"],
-    stat: { value: "35–45", label: "Day flock cycle" },
-    image: "/projects/flockops.png",
+    tags: ["Next.js", "TypeScript", "Supabase", "PostgreSQL", "Dexie.js"],
+    image: "/projects/flockops-overview.png",
   },
   {
     title: "ArtSight",
+    caseStudy: {
+      slug: "artsight",
+      question: "What style is this painting, and how would another image look in that style?",
+      pipeline: ["Upload artwork", "Classify its style or choose a reference", "View a label or stylized image"],
+      metrics: [["10", "Art styles in the classifier"], ["MobileNetV2", "Fine-tuned classifier"]],
+      sections: [
+        ["Recognizing a style", "Fine-tuning MobileNetV2 reused visual features learned from other images. The classifier assigns artwork to one of ten categories. Its output is a label."],
+        ["Applying a style", "Style transfer needs visual information that a category name cannot capture. TensorFlow Hub’s arbitrary style transfer model takes the content image and a chosen style reference and produces a new image. The classifier’s prediction is not a required input."],
+        ["Comparing the output", "The Flask app accepts a custom upload so visitors can try different styles on the same subject. Holding the subject constant makes it easier to see how the reference changes color, texture and edges."],
+      ],
+    },
     href: "https://github.com/alizaib84876/ArtSight",
     context: "Computer vision",
     summary:
@@ -182,20 +162,67 @@ export const projects: Project[] = [
   },
   {
     title: "Capability-Aware Verification",
+    caseStudy: {
+      slug: "cav",
+      question: "When language models disagree, should every vote count equally?",
+      pipeline: ["Independent answers", "Measure reliability", "Weight votes", "Select an answer"],
+      metrics: [["+0.75 pp", "MMLU high school math"], ["+0.16 pp", "Mean across three benchmarks"]],
+      sections: [
+        ["Estimating reliability", "A model can sound confident and still change its answer when a question is reworded. CAV combines accuracy, expected calibration error and confidence gaps with consistency across paraphrases. These signals determine how much each model contributes to the vote."],
+        ["Testing each signal", "In a separate MMLU ablation, calibration alone reached 84.0% and consistency alone reached 83.5%. Combining both reached 91.5%. This experiment isolates the contribution of each signal and is separate from the two-seed comparison above."],
+        ["Checking transfer", "Four strategies were benchmarked on GSM8K, MMLU and TruthfulQA. Across the three, CAV averaged 89.08% accuracy against 88.92% for majority voting. The smaller overall gain shows why the math result alone would overstate the benefit of fixed weights across domains."],
+      ],
+    },
     href: "https://github.com/alizaib84876/CAV-heterogeneous-llm-verification",
-    context: "Multi-agent LLMs",
+    manuscript: "https://drive.google.com/file/d/1ftr0mdNOv8sXiBvHRB5-7r7lZYcIv-8S/view?usp=sharing",
+    context: "Undergraduate research",
     summary:
-      "A heterogeneous multi-agent framework that weights each model's answer by an estimate of its capability.",
+      "CAV gives more weight to models whose confidence matches their accuracy and whose answers remain consistent across paraphrases.",
     points: [
-      "Designed reliability-weighted aggregation from calibration quality — accuracy, ECE, and confidence gap — plus paraphrase consistency.",
-      "Benchmarked four strategies on GSM8K, MMLU, and TruthfulQA. CAV beat majority voting on MMLU (90.00% vs. 89.25%) and on the overall average (89.08% vs. 88.92%).",
+      "Combined accuracy, expected calibration error, confidence gaps and paraphrase consistency. Across two seeds on MMLU high school math, CAV scored 90.00% versus 89.25% for majority voting.",
+      "Benchmarked four strategies on GSM8K, MMLU, and TruthfulQA. Across these benchmarks, CAV averaged 89.08% versus 88.92% for majority voting. Fixed weights did not transfer consistently across domains.",
       "Ablations showed the two signals are complementary: full CAV reached 91.5% on MMLU, against 84.0% for calibration only and 83.5% for consistency only.",
     ],
     tags: ["LLMs", "Evaluation", "Calibration", "Python"],
-    stat: { value: "90.00%", label: "MMLU accuracy" },
+    stat: { value: "90.00%", label: "MMLU high school mathematics accuracy" },
+  },
+  {
+    title: "Paper Classification",
+    caseStudy: {
+      slug: "paper-classification",
+      question: "Can a small set of trainable parameters improve research paper classification?",
+      pipeline: ["FoRC 2024", "Reproduce SciBERT baselines", "Adapt ModernBERT", "Compare validation scores"],
+      metrics: [["+2.26 pp", "Validation accuracy"], ["+2.44 pp", "Weighted F1"]],
+      sections: [
+        ["Setting a baseline", "The experiment reproduced both cased and uncased SciBERT on FoRC 2024 with 41,540 training samples. Uncased SciBERT was the stronger comparison, reaching 73.10% accuracy and 72.57% weighted F1."],
+        ["Choosing what to train", "Rank-16 LoRA adapters in ModernBERT’s attention layers limited training to 2.39 million of 152.09 million parameters. That left 98.43% of the model frozen."],
+        ["Interpreting the gain", "ModernBERT with LoRA reached 75.36% validation accuracy and 75.01% weighted F1. Both measures improved over the stronger baseline. Because the backbone also changed, the comparison measures the combined approach and cannot isolate the effect of LoRA alone."],
+      ],
+    },
+    context: "Undergraduate research",
+    href: "https://github.com/alizaib84876/Long-Context-Scholarly-Paper-Classification",
+    manuscript: "https://drive.google.com/file/d/1VrEeNuq96D_5WA2BMLCDgaqd66Q7-CBP/view?usp=sharing",
+    summary: "ModernBERT with LoRA outperformed the stronger of two reproduced SciBERT baselines by 2.26 percentage points in accuracy and 2.44 points in weighted F1.",
+    points: [
+      "Reproduced cased and uncased SciBERT on FoRC 2024 using 41,540 training samples. The stronger uncased baseline scored 73.10% accuracy and 72.57% weighted F1.",
+      "Rank-16 LoRA adapters in ModernBERT’s attention layers kept the trainable parameter count to 2.39 million out of 152.09 million.",
+      "Reached 75.36% validation accuracy and 75.01% weighted F1 while tuning 1.57% of the model’s parameters.",
+    ],
+    tags: ["ModernBERT", "LoRA", "NLP", "SciBERT"],
   },
   {
     title: "Fraud Detection MLOps",
+    caseStudy: {
+      slug: "fraud-detection",
+      question: "Which changes in transaction data warrant retraining a fraud model?",
+      pipeline: ["Score transactions", "Monitor drift", "Reweight detector signals", "Trigger retraining"],
+      metrics: [["284K", "IEEE-CIS transactions"], ["3", "Drift detectors"]],
+      sections: [
+        ["Finding rare transactions", "The training pipeline used SMOTE and class weighting to prioritize recall on imbalanced data. A weighted ensemble combines XGBoost, LightGBM and random forest predictions."],
+        ["Deciding when to retrain", "A noisy detector can trigger expensive retraining. The monitoring layer combines the Kolmogorov–Smirnov test, population stability index and ADWIN. Detectors with a history of false positives receive less weight in the decision."],
+        ["Tracking the response", "When the combined signal triggers retraining, GitHub Actions runs the workflow. Prometheus and Grafana expose monitoring signals, while MLflow records model runs for comparison."],
+      ],
+    },
     href: "https://github.com/alizaib84876/Fraud-Detection-MLOps-Platform-with-Adaptive-Drift-Monitoring",
     context: "MLOps",
     summary:
@@ -210,6 +237,17 @@ export const projects: Project[] = [
   },
   {
     title: "Electric Load Forecasting",
+    caseStudy: {
+      slug: "electric-load",
+      question: "How does electricity demand change from hour to hour across cities?",
+      pipeline: ["Weather and load history", "Explore patterns", "Train tree models", "Plot hourly demand"],
+      metrics: [["10", "US cities"], ["1 hour", "Forecast interval"]],
+      sections: [
+        ["Finding demand patterns", "Weather and consumption records describe different aspects of the same hour. PCA helped explore variation in the data, while K-means and hierarchical clustering grouped similar demand patterns."],
+        ["Forecasting demand", "The supervised task was to estimate hourly load from weather and consumption data. Random forest and XGBoost provided two ways to model interactions between those inputs."],
+        ["Reading the forecast", "A Flask app plots demand over time. The hourly view makes it possible to inspect when a predicted peak occurs, information that a daily total would hide."],
+      ],
+    },
     href: "https://github.com/alizaib84876/electricity-load-predictor",
     context: "Forecasting",
     summary:
@@ -224,6 +262,17 @@ export const projects: Project[] = [
   },
   {
     title: "Real-Time Retail Data Warehouse",
+    caseStudy: {
+      slug: "retail-warehouse",
+      question: "How can incoming sales become queryable while customer and product records stay on disk?",
+      pipeline: ["Sale arrives", "HYBRIDJOIN", "Load star schema", "Query sales trends"],
+      metrics: [["20", "Analytical SQL queries"], ["3", "Sales dimensions"]],
+      sections: [
+        ["Joining data at different speeds", "Sales arrive continuously, while the customer and product reference tables live on disk. A Python implementation of HYBRIDJOIN matches incoming transactions with those records in a multithreaded ETL pipeline."],
+        ["Organizing each sale", "The loader writes sales to fact_sales and links each row to customer, product and date dimensions. The same sale can then be analyzed from several perspectives without repeating the stream join."],
+        ["From totals to detail", "Twenty SQL queries exercise slicing, drill-down and trend analysis. For example, an analyst can start with sales by date, narrow the view to a product and inspect which customers contributed to the total."],
+      ],
+    },
     href: "https://github.com/alizaib84876/Real-Time-Retail-Data-Warehouse",
     context: "Data engineering",
     summary:
@@ -289,6 +338,8 @@ export const skillGroups = [
       "NLP",
       "Computer Vision",
       "Transfer Learning",
+      "Transformers",
+      "LoRA",
       "LLMs",
       "Agentic AI",
       "PyTorch",

@@ -32,9 +32,10 @@ function experienceLength(now = new Date()): string {
 
 function sections(): Section[] {
   const identity = [
+    `Ali lives in ${profile.location}, Pakistan.`,
     `${profile.name} is also called Ali and Ali Zaib. Those names mean him.`,
     "Data Science graduate from FAST–NUCES, June 2026. Looking for AI/ML Engineer roles. Open to on-site, hybrid, and remote opportunities.",
-    "He builds applied AI systems that hold up beyond the demo, from models and evaluation to the software that makes them reliable.",
+    "Ali is interested in machine learning, reliable AI systems, language processing, computer vision, multi-agent systems and efficient model adaptation. He wants to work on AI systems from experimentation through deployment and improve reliability based on real use.",
     "Roles: Data Analyst & Developer at Al-Hafiz Protein Farms, where he built FlockOps. Data Science & Analytics Intern at DevelopersHub Corporation.",
     experienceLength(),
     "Capability-Aware Verification is a heterogeneous multi-agent LLM project.",
@@ -47,8 +48,8 @@ function sections(): Section[] {
     `GitHub: ${profile.github}`,
     `Portfolio: ${SITE}`,
     `Resume: ${SITE}${profile.resume}`,
-    "Homepage counts: 7 selected projects, 2 roles, 2 certifications, graduated 2026.",
-    "The animated console on the homepage is decorative. Its speed and request figures are not facts.",
+    `Homepage counts: ${projects.length} projects, ${experience.length} roles, ${certifications.length} certifications, graduated 2026.`,
+    "The CAV weights, drift signals and load curves in the illustrations are examples, not measured results.",
     "Do not name teammates or supervisors. Do not invent employers, cities, freelance work, or deployment counts.",
   ].join("\n");
 
@@ -103,17 +104,18 @@ function sections(): Section[] {
       lines.push("This is a heterogeneous multi-agent LLM project.");
     }
     if (project.stat) lines.push(`Figure: ${project.stat.value} ${project.stat.label}`);
+    if (project.manuscript) lines.push(`Unpublished research manuscript: ${project.manuscript}`);
+    if (project.video) lines.push(`Video demo: ${project.video}`);
     if (project.demo) lines.push(`Live demo: ${project.demo}`);
     if (project.caseStudy) {
       const study = project.caseStudy;
       lines.push(
         `Case study: ${SITE}/${study.slug}`,
-        study.lede,
-        `Stack: ${study.stack.join(", ")}`,
-        `Pipeline: ${study.pipeline.join(" → ")}`,
-        study.pipelineNote,
-        ...study.metrics.map((metric) => `${metric.label}: ${metric.value}`),
-        study.note,
+        study.question,
+        study.pipeline.join(" → "),
+        ...(study.slug === "flockops" ? study.sections.map(([,text]) => text) : []),
+        ...(study.slug === "dyslexai" ? study.sections.slice(0,3).map(([,text]) => text) : []),
+        ...study.metrics.map(([value, label]) => label + " " + value),
       );
     }
     const extra = project.title.startsWith("Capability") ? " agent agents multiagent llm multi-agent " : "";
@@ -164,12 +166,9 @@ function writtenProjectText(project: (typeof projects)[number]): string {
     project.summary,
     project.tags.join(" "),
     project.points.join(" "),
-    study?.lede,
-    study?.stack.join(" "),
-    study?.pipeline.join(" "),
-    study?.pipelineNote,
-    study?.note,
-    study?.sections.flatMap((section) => section.paragraphs).join(" "),
+    study.question,
+    study.pipeline.join(" "),
+    study.sections.flat().join(" "),
   ]
     .filter(Boolean)
     .join("\n");
@@ -269,6 +268,8 @@ export function relevantRecord(conversation: string): string {
     const words = title.split(/[^a-z0-9]+/).filter((word) => word.length >= 6);
     const named =
       mentioned.includes(title) ||
+      (title === "paper classification" && /\b(papers?|scholarly|modernbert|scibert|lora)\b/.test(mentioned)) ||
+      (title.startsWith("capability") && /\b(cav|mmlu|truthfulqa|gsm8k)\b/.test(mentioned)) ||
       (words.length > 0 && words.every((word) => mentioned.includes(word))) ||
       (/\badvanced\b/.test(mentioned) && title.startsWith("capability"));
     if (!named || seen.has(section.text)) continue;
@@ -290,7 +291,7 @@ export function relevantRecord(conversation: string): string {
     if (seen.has(text)) continue;
     seen.add(text);
     chosen.push(item.section);
-    if (chosen.length === 4) break;
+    if (chosen.length >= 4) break;
   }
 
   const identity = all.find((section) => section.id === "identity");
