@@ -8,6 +8,42 @@ const accent = "var(--accent)";
 const muted = "var(--muted)";
 const line = "var(--line-2)";
 
+// Pen strokes use a shared baseline. Vary each occurrence without frame-to-frame jitter.
+const inkPaths: Record<string,string> = {
+  T:"M-2 -16Q5 -18 14 -16M7 -17L4 1",
+  W:"M0 -17Q-1 8 4 -1L9 -13Q6 9 12 -2L19 -18",
+  a:"M10 -9C4 -14 -4 -1 2 0Q6 1 10 -10Q6 3 12 -1",
+  b:"M1 0Q10 -22 5 -18Q1 -16 1 -1C3 -13 14 -13 8 -3Q5 2 2 -1L11 -3",
+  c:"M9 -8C9 -16 -5 -2 2 0Q5 2 11 -3",
+  e:"M0 -4C10 -6 10 -13 4 -10C-4 -4 0 6 11 -3",
+  g:"M10 -9C4 -14 -4 -1 2 0Q6 0 10 -11C8 -1 6 12 1 7Q-2 4 11 -2",
+  h:"M0 0Q10 -23 5 -18Q1 -17 0 0C5 -14 11 -12 8 -4Q6 2 12 -1",
+  i:"M4 -10Q-1 3 6 -2M5 -15l.4 -.5",
+  k:"M6 -17L0 1M10 -12L2 -5Q5 1 11 0",
+  l:"M0 -4C10 -16 6 -23 3 -15Q-2 4 6 -2",
+  n:"M2 -10L0 0Q10 -18 9 -6Q6 3 12 -2",
+  o:"M7 -10C2 -12 -4 1 3 0C10 0 12 -13 6 -9Q6 -6 12 -7",
+  r:"M2 -10L0 0Q5 -14 9 -9",
+  s:"M9 -10Q4 -12 2 -8C1 -6 12 -4 6 -1Q3 1 0 -1",
+  t:"M6 -16Q-2 6 9 -2M-1 -9L10 -10",
+  u:"M3 -10C-4 6 5 1 10 -11Q6 2 12 -1",
+  w:"M2 -10Q-1 9 7 -8Q6 7 14 -10",
+  ".":"M1 0l1 -1",
+};
+
+function Ink({sentence,row}:{sentence:string;row:number}) {
+  let x=0;
+  return <g fill="none" stroke="#22283b" strokeLinecap="round" strokeLinejoin="round">
+    {[...sentence].map((letter,i)=>{
+      const n=i+row*17;
+      const left=x;
+      x+=("ilt .".includes(letter)?7:letter==="W"?19:letter==="w"?15:12)+Math.sin(n*7)*1.7;
+      return <path key={i} d={inkPaths[letter]} strokeWidth={1.65+.35*Math.cos(n)}
+        transform={`translate(${left} ${2.3*Math.sin(n*2)+1.4*Math.cos(n*.6)}) rotate(${14*Math.sin(n*5)}) skewX(${-8+12*Math.cos(n*2)}) scale(1 ${1+.2*Math.sin(n*4)})`}/>;
+    })}
+  </g>;
+}
+
 function Handwriting({t}:{t:number}) {
   const lines = ["The sun is out.", "We walk to school.", "The bell rings."];
   const stage = t<2250?0:t<4800?1:2;
@@ -17,18 +53,14 @@ function Handwriting({t}:{t:number}) {
     <path d="M36 23v178" stroke="#9DBDFF"/>
     {lines.map((s,i)=>{
       const y=76+i*49;
-      const progress=clamp((t-2250-i*720)/660);
+
       return <g key={s}>
         <path d={'M4 '+(y+6)+'h255'} stroke="#D6CDC1"/>
-        <text x="44" y={y} fill="#1e2220" fontFamily="Bradley Hand, Segoe Print, cursive" fontStyle="italic" fontSize="21" textLength={i===1?193:164} lengthAdjust="spacingAndGlyphs">{s}</text>
+        <g transform={`translate(45 ${y})`}><Ink sentence={s} row={i}/></g>
         {t>550+i*510 && <>
           <text x="15" y={y-4} fill="#234E9C">{i+1}</text>
           <rect x="40" y={y-25} width={i===1?202:175} height="33" stroke="#234E9C" fill="none"/>
         </>}
-        {progress>0 && progress<1 && <g transform={`translate(${146+progress*218} ${y+(106-y)*progress})`}>
-          <rect x="-76" y="-19" width="152" height="26" fill="#F5F6F8" stroke="#234E9C"/>
-          <text textAnchor="middle" fontSize="13" fill="#23201b">{s}</text>
-        </g>}
       </g>;
     })}
     {t<2100 && <path d={`M5 ${35+t*.077}h253`} stroke="#234E9C" strokeWidth="2"/>}
@@ -37,7 +69,15 @@ function Handwriting({t}:{t:number}) {
     <text x="372" y="109" textAnchor="middle">TrOCR</text>
     <text x="372" y="151" textAnchor="middle">↓</text>
     <text x="372" y="184" textAnchor="middle" fill={stage===2?accent:muted}>LLM correction</text>
-    <text y="235" fill={accent}>{["Detect lines in reading order","Read each line with TrOCR","Correct text in context"][stage]}</text>
+    {lines.map((s,i)=>{
+      const y=76+i*49;
+      const progress=clamp((t-2250-i*720)/660);
+      return progress>0 && progress<1 && <g key={s} transform={`translate(${146+progress*218} ${y+(106-y)*progress})`}>
+        <rect x="-76" y="-19" width="152" height="26" fill="#F5F6F8" stroke="#234E9C"/>
+        <g transform="translate(-68 0) scale(.7)"><Ink sentence={s} row={i}/></g>
+      </g>;
+    })}
+    <text y="235" fill={accent}>{["Detect lines in reading order","Read each line with TrOCR","Corrected transcription"][stage]}</text>
     <text y="263">{t<2910?"":t<4800?"The sun is 0ut.":"The sun is out."}{t>=3630?" We walk to school.":""}</text>
     <text y="286">{t>=4350?"The bell rings.":""}</text>
   </>;

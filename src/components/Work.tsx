@@ -13,25 +13,67 @@ const number = (n:number) => String(n).padStart(2,"0");
 
 export function Work() {
   const [active,setActive]=useState(0);
-  const track=useRef<HTMLDivElement>(null);
+  const root=useRef<HTMLElement>(null);
+  const controls=useRef<HTMLDivElement>(null);
   const current=ordered[active];
-  useLayoutEffect(() => {
-    const slug = new URLSearchParams(location.search).get("project");
-    const index = ordered.findIndex(p=>p.caseStudy.slug===slug);
-    if (track.current && index >= 0) {
-      track.current.scrollTo({left:index * track.current.clientWidth, behavior:"instant"});
-      setActive(index);
-    }
-  }, []);
+  const [pinned,setPinned]=useState(false);
+  const swipe=useRef(0);
 
   function go(index:number) {
-    const el=track.current;
-    if(!el) return;
+    const section=root.current;
+    if(!section || !controls.current) return;
     const target=(index+ordered.length)%ordered.length;
-    el.scrollTo({left:target*el.clientWidth});
+    const top=window.scrollY+section.getBoundingClientRect().top;
+    if(section.classList.contains("pinned")) {
+      const distance=section.offsetHeight-section.firstElementChild!.clientHeight;
+      window.scrollTo({top:top-70+target*distance/(ordered.length-1),behavior:"instant"});
+    } else {
+      const card=section.querySelectorAll(".spread")[target];
+      window.scrollTo({top:window.scrollY+card.getBoundingClientRect().top-70-controls.current.offsetHeight,behavior:"instant"});
+    }
   }
 
-  return <section id="projects" className="section showcase" aria-label="Projects" aria-roledescription="carousel"
+  useLayoutEffect(()=>{
+    const media=matchMedia("(min-width:851px) and (min-height:720px) and (prefers-reduced-motion:no-preference)");
+    const change=()=>setPinned(media.matches);
+    change();
+    media.addEventListener("change",change);
+    return ()=>media.removeEventListener("change",change);
+  },[]);
+
+  useLayoutEffect(()=>{
+    const section=root.current!;
+    const cards=section.querySelectorAll(".spread");
+    function update(){
+      const offset=70-section.getBoundingClientRect().top;
+      if(pinned){
+        const distance=section.offsetHeight-section.firstElementChild!.clientHeight;
+        setActive(Math.max(0,Math.min(ordered.length-1,Math.round(offset/distance*(ordered.length-1)))));
+      } else {
+        const threshold=controls.current!.offsetHeight+70+innerHeight*.22;
+        setActive(Math.max(0,Array.from(cards).filter(card=>card.getBoundingClientRect().top<=threshold).length-1));
+      }
+    }
+    update();
+    window.addEventListener("scroll",update,{passive:true});
+    window.addEventListener("resize",update);
+    const slug=new URLSearchParams(location.search).get("project");
+    const index=ordered.findIndex(p=>p.caseStudy.slug===slug);
+    const frame=requestAnimationFrame(()=>{
+      if(index>=0 && location.hash==="#projects") {
+        go(index);
+        history.replaceState(null,"",location.pathname+"#projects");
+      }
+    });
+    return ()=>{
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll",update);
+      window.removeEventListener("resize",update);
+    };
+  },[pinned]);
+
+  return <section ref={root} id="projects" className={"section showcase"+(pinned?" pinned":"")} aria-label="Projects"
+    style={pinned?{height:`calc(100vh - 70px + ${(ordered.length-1)*78}vh)`}:undefined}
     onKeyDown={e=>{
       if(e.target instanceof HTMLSelectElement) return;
       if(e.key==="ArrowLeft" || e.key==="ArrowRight"){
@@ -39,7 +81,8 @@ export function Work() {
         go(active+(e.key==="ArrowRight"?1:-1));
       }
     }}>
-    <div className="work-controls">
+    <div className="work-stage">
+    <div className="work-controls" ref={controls}>
       <h2>Projects</h2>
       <select aria-label="Choose a project" value={active} onChange={e=>go(Number(e.target.value))}>
         {ordered.map((p,i)=><option key={p.title} value={i}>{number(i+1)} — {p.title}</option>)}
@@ -49,12 +92,13 @@ export function Work() {
         <button onClick={()=>go(active+1)} aria-label="Next project"><Icon name="arrow"/></button>
       </div>
     </div>
-    <div className="work-track" ref={track} tabIndex={0} aria-label="Browse projects with left and right arrow keys"
-      onScroll={e=>{
-        const el=e.currentTarget;
-        if(el.clientWidth) setActive(Math.max(0,Math.min(ordered.length-1,Math.round(el.scrollLeft/el.clientWidth))));
+    <div className="work-track" tabIndex={0} aria-label="Scroll or use left and right arrow keys to browse projects"
+      onTouchStart={e=>{swipe.current=e.touches[0].clientX}}
+      onTouchEnd={e=>{
+        const delta=swipe.current-e.changedTouches[0].clientX;
+        if(Math.abs(delta)>70) go(active+Math.sign(delta));
       }}>
-      {ordered.map((p,i)=><article className="spread" key={p.title} inert={i!==active}>
+      {ordered.map((p,i)=><article className="spread" key={p.title} inert={pinned && i!==active} style={pinned?{transform:`translateX(-${active*100}%)`}:undefined}>
         <div className="work-copy">
           <small>{number(i+1)} / {number(ordered.length)} &nbsp; · &nbsp; {p.context}</small>
           <h3>{p.title}</h3>
@@ -73,12 +117,13 @@ export function Work() {
               <img src={p.image} alt={p.title==="FlockOps"?"FlockOps daily overview and shed reporting status":p.title==="ArtSight"?"ArtSight input and stylized output":"DyslexAI learner dashboard"} draggable="false"/>
             </a> : <ProjectDiagram title={p.title}/>}
         </figure>
+        <details className="work-details">
+          <summary>Project details</summary>
+          <ul className="points">{p.points.map(point=><li key={point}>{point}</li>)}</ul>
+        </details>
       </article>)}
     </div>
     <div aria-live="polite" className="sr-only">{current.title}, {active+1} of {ordered.length}</div>
-    <details key={current.title} className="work-details">
-      <summary>Project details</summary>
-      <ul className="points">{current.points.map(point=><li key={point}>{point}</li>)}</ul>
-    </details>
+    </div>
   </section>;
 }
