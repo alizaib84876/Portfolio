@@ -98,7 +98,7 @@ export function Work() {
         const delta=swipe.current-e.changedTouches[0].clientX;
         if(Math.abs(delta)>70) go(active+Math.sign(delta));
       }}>
-      {ordered.map((p,i)=><article className="spread" key={p.title} inert={pinned && i!==active} style={pinned?{transform:`translateX(-${active*100}%)`}:undefined}>
+      {ordered.map((p,i)=><article className="spread" key={p.title} inert={pinned && i!==active} data-position={i===active?"current":i<active?"before":"after"}>
         <div className="work-copy">
           <small>{number(i+1)} / {number(ordered.length)} &nbsp; · &nbsp; {p.context}</small>
           <h3>{p.title}</h3>

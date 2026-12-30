@@ -491,8 +491,8 @@ h1 span,.scene small { color:var(--accent) }
 .work-controls { position:sticky; top:69px; z-index:3; padding:16px 0; background:var(--bg); border-bottom:1px solid var(--line) }
 .pinned .work-stage { position:sticky; top:70px; height:calc(100vh - 70px); display:flex; flex-direction:column }
 .pinned .work-controls { position:static; flex:none }
-.pinned .work-track { display:flex; overflow:clip; flex:1; min-height:0 }
-.pinned .spread { transition:transform .45s ease; overflow-y:auto; grid-template-rows:1fr auto }
+.pinned .work-track { position:relative; isolation:isolate; overflow:clip; flex:1; min-height:0 }
+.pinned .spread { position:absolute; inset:0; background:var(--bg); overflow-y:auto; grid-template-rows:1fr auto }
 .pinned .work-visual { width:min(100%,calc((100vh - 270px)*1.55)); justify-self:center }
 .work-details { grid-column:1/-1; margin-top:20px }
 .showcase:not(.pinned) .spread { border-bottom:1px solid var(--line); padding-block:32px }
@@ -563,7 +563,7 @@ h1 span,.scene small { color:var(--accent) }
 .work-details ul { max-width:85ch }
 @media(max-width:850px) {
   .work-controls { flex-wrap:wrap; gap:12px }
-  .work-controls select { order:3; width:100%; max-width:100% }
+  .work-controls>select { order:3; width:100%; max-width:100% }
   .spread { grid-template-columns:100%; align-content:start; gap:22px; padding:0 0 16px }
   .work-visual { grid-row:1 }
   .work-copy h3 { margin:10px 0; font-size:clamp(30px,6vw,42px) }
@@ -629,3 +629,17 @@ h1 span,.scene small { color:var(--accent) }
   .chat-form textarea { font-size:16px }
   .work-visual:has(.farm-dashboard) { aspect-ratio:auto }
 }
+
+/* Scroll through the deck in document order, with later projects on top. */
+@media(prefers-reduced-motion:no-preference) {
+  .pinned .spread {
+    transition:transform .58s cubic-bezier(.22,.75,.22,1), opacity .48s ease, visibility .58s;
+  }
+  .pinned .spread[inert] { visibility:hidden; pointer-events:none }
+  .pinned .spread[data-position=before] { transform:scale(.88) translateY(-5%); opacity:0 }
+  .pinned .spread[data-position=after] { transform:translateY(101%) }
+  .showcase:not(.pinned) .spread[data-position=current] > :is(.work-copy,.work-visual) {
+    animation:project-stack .55s cubic-bezier(.22,.75,.22,1);
+  }
+}
+@keyframes project-stack { from { opacity:0; transform:scale(.86) rotate(-3deg) } }
